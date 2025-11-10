@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'css/notes/detail.css' %}" />
+{% endblock %}
+
+{% block content %}
+<section class="note-container">
+  <div class="note-img">
+    {% if note.photo.url %}
+    <img src="{{note.photo.url}}" alt="A photo of {{note.name}}" class="usr-img" />
+    {% else %}
+    <img src="{% static 'images/sk8r-boi-cat.svg' %}" alt="A cat" />
+    {% endif %}
+  </div>
+
+
+
+  {% if note %}
+  <div class="note-details">
+    <h1>{{ note.title }}</h1>
+    <h2>Category: {{ note.category }}</h2>
+    {% else %}
+    <h2>No category</h2>
+    {% endif %}
+    <h3>Date Created: {{ note.date_created }}</h3>
+    <p>{{ note.content }}</p>
+    <div class="note-actions">
+      <a href="{% url 'note-update' note.id %}" class="btn warn">Edit</a>
+      <a href="{% url 'note-delete' note.id %}" class="btn danger">Delete</a>
+    </div>
+    <h3>Change {{ note.name }}'s photo</h3>
+    <form action="{% url 'add-photo' note.id %}" method="POST" class="subsection-content" autocomplete="off">
+      {% csrf_token %}
+      {{ photo_form.as_p }}
+      <button type="submit" class="btn submit">Add Photo</button>
+    </form>
+    <!-- new photo form above -->
+  </div>
+</section>
+
+
+
+<!-- checklist -->
+<div class="checklist-toy-container">
+  <section class="checklist">
+    <div class="subsection-title">
+      <h2>checklist</h2>
+      <img src="{% static 'images/note.svg' %}" alt="note" />
+      <img src="{% static 'images/1-note.svg' %}" alt="A note as onigiri" />
+      <img src="{% static 'images/notebook.svg' %}" alt="notebook" />
+    </div>
+
+    <h3>Add a checklist</h3>
+    <form action="{% url 'add-checklist' note.id %}" method="post" class="subsection-content" autocomplete="off">
+      {% csrf_token %}
+      {{ checklist_form.as_p }}
+      <button type="submit" class="btn submit">Add checklist</button>
+    </form>
+    <h3>Past checklist</h3>
+    {% if note.checklist_set.all.count %}
+    <table>
+      <thead>
+        <tr>
+          <th>content</th>
+          <th>Done?</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in note.checklist_set.all %}
+        <tr>
+          <td>{{ item.content }}</td>
+          <td>
+            {% if item.is_done %}
+            ✅
+            {% else %}
+            ❌
+            {% endif %}
+          </td>
+          <td>{{ item.get_priority_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  {% else %}
+</div>
+<div class="subsection-content">
+  <p>⚠️ {{note.name}} has not been fed!</p>
+</div>
+{% endif %}
+
+</section>
+{% endblock %}
